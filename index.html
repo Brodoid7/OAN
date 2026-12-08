@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#080d17" />
+    <meta name="description" content="Alliance Security Network operations dashboard" />
+    <title>ASN | Security Operations</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="/" aria-label="Alliance Security Network home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none">
+              <path d="M20 3.5 34 9v9.5c0 8.3-5.7 14.8-14 18-8.3-3.2-14-9.7-14-18V9l14-5.5Z" stroke="currentColor" stroke-width="2" />
+              <path d="m13.5 19.5 4.2 4.2 9-9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" />
+            </svg>
+          </span>
+          <span class="brand-copy"><strong>ASN</strong><small>SECURITY NETWORK</small></span>
+        </a>
+
+        <p class="nav-label">OPERATIONS</p>
+        <nav class="primary-nav" aria-label="Main navigation">
+          <button class="nav-item is-active" type="button" data-view-target="overview" aria-label="Overview">
+            <span class="nav-icon" aria-hidden="true">01</span> Overview
+          </button>
+          <button class="nav-item" type="button" data-view-target="incidents" aria-label="Incidents">
+            <span class="nav-icon" aria-hidden="true">02</span> Incidents
+            <span class="nav-count" id="navIncidentCount">0</span>
+          </button>
+          <button class="nav-item" type="button" data-view-target="servers" aria-label="Protected servers">
+            <span class="nav-icon" aria-hidden="true">03</span> Protected servers
+          </button>
+          <button class="nav-item" type="button" data-view-target="intelligence" aria-label="Alliance intel">
+            <span class="nav-icon" aria-hidden="true">04</span> Alliance intel
+          </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="connection-card">
+            <span class="connection-dot" id="sidebarConnectionDot"></span>
+            <div><strong id="sidebarConnection">Connecting</strong><small>Discord gateway</small></div>
+          </div>
+          <p class="sidebar-footnote">Alliance Security Network<br />Operations console</p>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="mobile-brand">
+            <span class="brand-mark small" aria-hidden="true">A</span>
+            <strong>ASN</strong>
+          </div>
+          <div class="breadcrumb"><span>Alliance</span><span class="crumb-divider">/</span><strong id="pageTitle">Overview</strong></div>
+          <div class="topbar-actions">
+            <span class="updated-label" id="lastUpdated">Waiting for data</span>
+            <button class="button button-secondary" id="refreshButton" type="button">
+              <span class="refresh-icon" aria-hidden="true">↻</span> Refresh
+            </button>
+            <span class="gateway-pill" id="gatewayPill"><span class="connection-dot"></span><span>Checking</span></span>
+          </div>
+        </header>
+
+        <div class="content-wrap">
+          <div class="page-intro">
+            <div>
+              <p class="eyebrow">ALLIANCE SECURITY OPERATIONS</p>
+              <h1 id="pageHeading">Network overview</h1>
+              <p class="subheading">Live protection status and security activity across your alliance.</p>
+            </div>
+            <div class="date-block"><span class="date-indicator"></span><span id="currentDate">--</span></div>
+          </div>
+
+          <div class="notice-banner" id="loadNotice" role="status" hidden></div>
+
+          <section class="view-panel is-visible" id="view-overview" aria-labelledby="pageHeading">
+            <div class="metrics-grid">
+              <article class="metric-card">
+                <div class="metric-top"><span class="metric-label">PROTECTED SERVERS</span><span class="metric-icon icon-blue">SV</span></div>
+                <div class="metric-value-row"><strong id="metricServers">--</strong><span class="metric-caption" id="metricServersCaption">registered</span></div>
+                <div class="metric-foot"><span class="mini-dot blue"></span><span id="metricConnected">-- connected</span></div>
+              </article>
+              <article class="metric-card">
+                <div class="metric-top"><span class="metric-label">OPEN INCIDENTS</span><span class="metric-icon icon-amber">IN</span></div>
+                <div class="metric-value-row"><strong id="metricIncidents">--</strong><span class="metric-caption">require review</span></div>
+                <div class="metric-foot"><span class="mini-dot amber"></span><span id="metricCritical">-- critical</span></div>
+              </article>
+              <article class="metric-card">
+                <div class="metric-top"><span class="metric-label">PENDING APPROVALS</span><span class="metric-icon icon-violet">AP</span></div>
+                <div class="metric-value-row"><strong id="metricApprovals">--</strong><span class="metric-caption">network operations</span></div>
+                <div class="metric-foot"><span class="mini-dot violet"></span><span>Two-officer workflow</span></div>
+              </article>
+              <article class="metric-card">
+                <div class="metric-top"><span class="metric-label">CONFIRMED INDICATORS</span><span class="metric-icon icon-green">TI</span></div>
+                <div class="metric-value-row"><strong id="metricIndicators">--</strong><span class="metric-caption">shared intelligence</span></div>
+                <div class="metric-foot"><span class="mini-dot green"></span><span id="metricPendingIntel">-- pending review</span></div>
+              </article>
+            </div>
+
+            <div class="overview-grid">
+              <section class="panel activity-panel">
+                <div class="panel-header">
+                  <div><p class="panel-kicker">NETWORK SIGNALS</p><h2>Recent incidents</h2></div>
+                  <button class="text-button" type="button" data-view-target="incidents">All incidents <span aria-hidden="true">→</span></button>
+                </div>
+                <div class="table-scroll">
+                  <table>
+                    <thead><tr><th>INCIDENT</th><th>SERVER</th><th>SEVERITY</th><th>TIME</th><th></th></tr></thead>
+                    <tbody id="recentIncidentRows"><tr><td class="empty-cell" colspan="5">Loading incident activity...</td></tr></tbody>
+                  </table>
+                </div>
+              </section>
+
+              <section class="panel coverage-panel">
+                <div class="panel-header">
+                  <div><p class="panel-kicker">PROTECTION COVERAGE</p><h2>Security modules</h2></div>
+                  <span class="live-label"><span class="mini-dot green"></span> LIVE</span>
+                </div>
+                <div class="module-list" id="moduleList"><p class="empty-copy">Loading module status...</p></div>
+                <div class="panel-footnote">Coverage reflects the registered servers currently in network state.</div>
+              </section>
+            </div>
+          </section>
+
+          <section class="view-panel" id="view-incidents" aria-labelledby="pageHeading" hidden>
+            <div class="section-toolbar">
+              <div><p class="panel-kicker">INVESTIGATION QUEUE</p><h2>Incident register</h2></div>
+              <label class="filter-label" for="incidentFilter">Show
+                <select id="incidentFilter">
+                  <option value="all">All incidents</option>
+                  <option value="open">Open only</option>
+                  <option value="resolved">Resolved</option>
+                </select>
+              </label>
+            </div>
+            <section class="panel">
+              <div class="table-scroll">
+                <table>
+                  <thead><tr><th>TIME</th><th>SERVER</th><th>EVENT</th><th>ACTOR</th><th>SEVERITY</th><th>STATUS</th><th></th></tr></thead>
+                  <tbody id="incidentRows"><tr><td class="empty-cell" colspan="7">Loading incidents...</td></tr></tbody>
+                </table>
+              </div>
+              <div class="panel-footnote">Incident resolution and response actions are managed through authorized Discord commands.</div>
+            </section>
+          </section>
+
+          <section class="view-panel" id="view-servers" aria-labelledby="pageHeading" hidden>
+            <div class="section-toolbar">
+              <div><p class="panel-kicker">ALLIANCE FOOTPRINT</p><h2>Protected servers</h2></div>
+              <span class="count-label" id="serverCount">0 servers</span>
+            </div>
+            <section class="panel">
+              <div class="table-scroll">
+                <table>
+                  <thead><tr><th>SERVER</th><th>CONNECTION</th><th>ANTI-NUKE</th><th>ANTI-RAID</th><th>ANTI-SPAM</th><th>LOCKDOWN</th></tr></thead>
+                  <tbody id="serverRows"><tr><td class="empty-cell" colspan="6">Loading registered servers...</td></tr></tbody>
+                </table>
+              </div>
+              <div class="panel-footnote">Only servers registered with <code>/setup start</code> are included.</div>
+            </section>
+          </section>
+
+          <section class="view-panel" id="view-intelligence" aria-labelledby="pageHeading" hidden>
+            <div class="section-toolbar">
+              <div><p class="panel-kicker">SHARED DEFENSE</p><h2>Alliance intelligence</h2></div>
+              <span class="read-only-label">MONITORING VIEW</span>
+            </div>
+            <div class="intel-grid">
+              <section class="panel">
+                <div class="panel-header">
+                  <div><p class="panel-kicker">COORDINATED RESPONSE</p><h2>Pending approvals</h2></div>
+                  <span class="panel-count" id="approvalCount">0</span>
+                </div>
+                <div class="operation-list" id="approvalList"><p class="empty-copy">Loading pending operations...</p></div>
+                <div class="panel-footnote">Approvals require a second authorized officer in Discord.</div>
+              </section>
+              <section class="panel">
+                <div class="panel-header">
+                  <div><p class="panel-kicker">THREAT REPORTS</p><h2>Shared indicators</h2></div>
+                </div>
+                <div class="intel-list" id="intelList"><p class="empty-copy">Loading threat intelligence...</p></div>
+                <div class="panel-footnote">Confirmed indicators may be checked across registered servers.</div>
+              </section>
+            </div>
+          </section>
+
+          <footer class="page-footer">
+            <span>Alliance Security Network <span class="footer-separator">/</span> Operations Console</span>
+            <span>Read-only dashboard <span class="footer-separator">·</span> Sensitive data protected</span>
+          </footer>
+        </div>
+      </main>
+    </div>
+
+    <dialog class="detail-dialog" id="incidentDialog">
+      <div class="dialog-header">
+        <div><p class="panel-kicker">INCIDENT DETAILS</p><h2 id="dialogTitle">Incident</h2></div>
+        <button class="icon-button" id="closeDialog" type="button" aria-label="Close incident details">×</button>
+      </div>
+      <p class="dialog-summary" id="dialogSummary"></p>
+      <dl class="detail-meta" id="dialogMeta"></dl>
+      <h3>Evidence</h3>
+      <pre class="evidence-block" id="dialogEvidence"></pre>
+    </dialog>
+
+    <div class="auth-overlay" id="authGate">
+      <form class="auth-card" id="authForm">
+        <span class="brand-mark auth-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <path d="M20 3.5 34 9v9.5c0 8.3-5.7 14.8-14 18-8.3-3.2-14-9.7-14-18V9l14-5.5Z" stroke="currentColor" stroke-width="2" />
+            <path d="m13.5 19.5 4.2 4.2 9-9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" />
+          </svg>
+        </span>
+        <p class="eyebrow">ALLIANCE SECURITY NETWORK</p>
+        <h1>Secure dashboard access</h1>
+        <p class="auth-description">Enter the dashboard token configured by your operator. Your token is kept in memory only for this browser tab.</p>
+        <label for="dashboardToken">Dashboard token</label>
+        <input id="dashboardToken" name="token" type="password" autocomplete="current-password" required minlength="32" />
+        <button class="button button-primary" type="submit">Unlock dashboard</button>
+        <p class="auth-error" id="authError" role="alert"></p>
+        <p class="auth-help">Operators: set <code>DASHBOARD_TOKEN</code> in the server environment to a random secret of at least 32 characters.</p>
+      </form>
+    </div>
+
+    <script src="/app.js" defer></script>
+  </body>
+</html>
